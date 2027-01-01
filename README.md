@@ -1,13 +1,11 @@
-# Custom Bare-Metal Device Driver & RTOS Task Scheduler (STM32 / Embedded C)
+# Bare-Metal STM32 Drivers with FreeRTOS
 
-A register-level, bare-metal firmware project for ARM Cortex-M4 microcontrollers (STM32F4 series). Built completely without vendor HAL/StdPeriph libraries, this project features custom peripheral drivers (GPIO, UART, I2C, SPI) paired with a deterministic FreeRTOS multi-tasking kernel to manage real-time control, sensor telemetry, and hardware interrupt handling.
+A design for STM32F4 firmware with register-level I2C and USART drivers and FreeRTOS tasks, without the vendor HAL.
 
-## 📄 Overview
-Silicon vendors (such as NVIDIA, STMicroelectronics, and ARM) require low-level system firmware engineers capable of writing hardware interfaces directly against memory-mapped registers. Relying on heavy abstraction layers like HAL/CubeMX conceals timing details, memory footprints, and register side-effects.
+> **Status: design only.** This repository has no code yet. The sections below describe the planned design, not finished or measured work.
 
-This project demonstrates **bare-metal C programming directly using device reference manuals**, configuring peripheral bitfields manually, handling NVIC hardware interrupts, and scheduling real-time periodic tasks using **FreeRTOS**.
+## Architecture
 
-## 🏗️ System Architecture
 ```text
 +-----------------------------------------------------------------------------------+
 |                                FreeRTOS Scheduler                                 |
@@ -34,7 +32,7 @@ This project demonstrates **bare-metal C programming directly using device refer
 
 ```
 
-## 🏗️ Hardware Peripheral Implementations
+## Planned drivers and tasks
 
 ### 1. Bare-Metal I2C Driver
 
@@ -56,107 +54,12 @@ This project demonstrates **bare-metal C programming directly using device refer
 
 * **Synchronization**: Uses counting semaphores, mutexes for shared I2C bus locking, and queues for inter-task communication.
 
-## 🚀 Key Features
+## Next steps
 
-* **Zero-HAL Dependency**: Built completely from scratch using standard C header structure definitions derived from the MCU reference manual.
-* **Deterministic Real-Time Performance**: Guarantees bounded task execution delays and eliminates jitter in PID loops.
-* **Interrupt Service Routine (ISR) Safety**: Proper usage of `FromISR` FreeRTOS API primitives (`xQueueSendFromISR`, `portYIELD_FROM_ISR`) for safe context switching.
-* **Low Memory Footprint**: Minimal flash and SRAM usage (**~8 KB** Flash, **< 4 KB** RAM) compared to standard vendor stacks.
+- [ ] Write the GPIO and USART drivers and test them on a board
+- [ ] Add the interrupt-driven I2C driver
+- [ ] Add the FreeRTOS tasks, then measure timing and memory use
 
-## 📂 Project Directory Structure
+## Author
 
-```text
-├── Core/
-│   ├── Inc/
-│   │   ├── stm32f401xe.h    # Register definitions & Base Memory Addresses
-│   │   ├── gpio_driver.h    # Custom GPIO Bit-Banging & Alt Function Driver
-│   │   ├── usart_driver.h   # Bare-metal USART Header & Ring Buffers
-│   │   ├── i2c_driver.h     # Bare-metal I2C Master Driver
-│   │   └── pid_controller.h # Fixed-point PID loop
-│   └── Src/
-│       ├── gpio_driver.c    # GPIO register configuration (.MODER, .OTYPER, .AFR)
-│       ├── usart_driver.c   # USART register configuration (.CR1, .BRR, .DR)
-│       ├── i2c_driver.c     # I2C state machine & register manipulation
-│       └── main.c           # FreeRTOS Task definitions & Kernel initialization
-├── FreeRTOS/
-│   ├── Source/              # FreeRTOS Kernel Core Sources
-│   └── Portable/            # ARM Cortex-M4 GCC Port (`port.c`, `portmacro.h`)
-├── Startup/
-│   └── startup_stm32f401.s  # Assembly Vector Table & Reset Handler
-├── Linker/
-│   └── STM32F401RETX_FLASH.ld # Linker Script (Flash/RAM Section Layout)
-├── Makefile                 # GCC ARM Embedded Toolchain Build Automation
-└── README.md
-
-```
-
-## 🛠️ Build & Flashing Guide
-
-### Prerequisites
-
-* **Cross Compiler**: `arm-none-eabi-gcc` toolchain
-* **Flashing Utility**: `st-flash` (ST-Link Utility) or `OpenOCD`
-* **Build Automation**: `make`
-
-### 1. Compile the Bare-Metal Firmware
-
-Build the binary, object files, and assembly listings:
-
-```bash
-make clean
-make -j$(nproc)
-
-```
-
-### 2. Flash to STM32 Target Board
-
-Connect your target board via USB/ST-Link and execute:
-
-```bash
-make flash
-
-```
-
-### 3. Debugging via GDB
-
-Start OpenOCD in one terminal and attach standard GDB:
-
-```bash
-arm-none-eabi-gdb build/firmware.elf
-(gdb) target remote localhost:3333
-(gdb) monitor reset halt
-(gdb) load
-(gdb) continue
-
-```
-
-## 📊 Resource & Memory Footprint
-
-*(Targeting **STM32F401RE** ARM Cortex-M4 @ 84 MHz)*
-
-| Memory Region | Used Memory | Available Memory | Percentage Used |
-| --- | --- | --- | --- |
-| **FLASH** | 12.4 KB | 512 KB | **2.4%** |
-| **SRAM** | 4.8 KB | 96 KB | **5.0%** |
-
-## 📜 Future Enhancements
-
-* [ ] Implement bare-metal DMA (Direct Memory Access) transfers for USART and I2C drivers.
-* [ ] Add dynamic clock configuration driver (PLL setup for max **84 MHz** core clock).
-* [ ] Integrate low-power sleep modes (`WFI` / `WFE`) during FreeRTOS Idle Task hooks.
-
-## 👤 Author
-
-**Hrishabh Kumar** — Firmware & Embedded Systems Enthusiast
-
-* **Specialization**: Electronics Engineering / Bare-Metal C & RTOS Systems
-* **LinkedIn**: linkedin.com/in/hrishabh-kumar-01b941282
-* **GitHub**: [github.com/krhrishabh14](https://github.com/krhrishabh14)
-
-## 📄 License
-
-This project is open-source and licensed under the MIT License — see the `LICENSE` file for details.
-
-```
-
-```
+**Hrishabh Kumar** · [GitHub](https://github.com/krhrishabh14) · [LinkedIn](https://www.linkedin.com/in/hrishabh-kumar-01b941282)
